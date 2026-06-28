@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+
+        body { background: #f0f2f5; min-height: 100vh; }
+
+        .hidden { display: none !important; }
+
+        /* NAV */
+        nav {
+            background: #1a3c5e;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h1 { font-size: 20px; }
+        nav button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* AUTH */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a3c5e, #2980b9);
+        }
+        .auth-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .auth-box h2 {
+            text-align: center;
+            color: #1a3c5e;
+            margin-bottom: 24px;
+            font-size: 24px;
+        }
+        .auth-box input, .auth-box select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+        .auth-box input:focus, .auth-box select:focus { border-color: #2980b9; }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: #1a3c5e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .btn-primary:hover { background: #2980b9; }
+        .toggle-text {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+        .toggle-text span {
+            color: #2980b9;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* DASHBOARD */
+        .dashboard { padding: 24px; max-width: 1000px; margin: 0 auto; }
+        .welcome-card {
+            background: linear-gradient(135deg, #1a3c5e, #2980b9);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+        .welcome-card h2 { font-size: 22px; margin-bottom: 6px; }
+        .welcome-card p { opacity: 0.85; }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .card h3 {
+            color: #1a3c5e;
+            margin-bottom: 16px;
+            font-size: 18px;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 10px;
+        }
+
+        .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .form-row input, .form-row select {
+            flex: 1;
+            min-width: 160px;
+            padding: 10px 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        .form-row input:focus { border-color: #2980b9; }
+        .btn-add {
+            padding: 10px 24px;
+            background: #1a3c5e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .btn-add:hover { background: #2980b9; }
+
+        /* SLOTS GRID */
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .slot-card {
+            padding: 16px 8px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.15s;
+            border: 2px solid transparent;
+        }
+        .slot-card:hover { transform: scale(1.05); }
+        .slot-available {
+            background: #e8f8e8;
+            border-color: #28a745;
+            color: #28a745;
+        }
+        .slot-occupied {
+            background: #fde8e8;
+            border-color: #e74c3c;
+            color: #e74c3c;
+            cursor: not-allowed;
+        }
+        .slot-card small { display: block; font-size: 11px; margin-top: 4px; }
+
+        /* LOTS LIST */
+        .lot-item {
+            padding: 14px 16px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .lot-item:hover { border-color: #2980b9; }
+        .lot-item.selected { border-color: #1a3c5e; background: #f0f6ff; }
+        .lot-info h4 { color: #1a3c5e; margin-bottom: 4px; }
+        .lot-info p { color: #666; font-size: 13px; }
+        .btn-view {
+            padding: 8px 16px;
+            background: #2980b9;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* BOOKING TABLE */
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: #1a3c5e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+        tr:hover td { background: #f9f9f9; }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-active { background: #e8f8e8; color: #28a745; }
+        .badge-completed { background: #e8f0fe; color: #1a3c5e; }
+        .btn-exit {
+            padding: 6px 14px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* ALERT */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .alert-success { background: #e8f8e8; color: #28a745; border: 1px solid #28a745; }
+        .alert-error { background: #fde8e8; color: #e74c3c; border: 1px solid #e74c3c; }
+
+        .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+        .stat-card {
+            flex: 1;
+            min-width: 120px;
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .stat-card .number { font-size: 28px; font-weight: bold; color: #1a3c5e; }
+        .stat-card .label { font-size: 12px; color: #666; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen" class="auth-container">
+    <div class="auth-box">
+        <h2>🅿️ Smart Parking</h2>
+
+        <div id="alertBox"></div>
+
+        <!-- LOGIN FORM -->
+        <div id="loginForm">
+            <input type="email" id="loginEmail" placeholder="Email address" />
+            <input type="password" id="loginPassword" placeholder="Password" />
+            <button class="btn-primary" onclick="login()">Login</button>
+            <div class="toggle-text">
+                Don't have an account?
+                <span onclick="showRegister()">Register here</span>
+            </div>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="registerForm" class="hidden">
+            <input type="text" id="regName" placeholder="Full Name" />
+            <input type="email" id="regEmail" placeholder="Email address" />
+            <input type="password" id="regPassword" placeholder="Password" />
+            <select id="regRole">
+                <option value="USER">User (Book Parking)</option>
+                <option value="ADMIN">Admin (Manage Parking)</option>
+            </select>
+            <button class="btn-primary" onclick="register()">Create Account</button>
+            <div class="toggle-text">
+                Already have an account?
+                <span onclick="showLogin()">Login here</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="hidden">
+    <nav>
+        <h1>🅿️ Smart Parking System</h1>
+        <div>
+            <span id="navUser" style="margin-right:16px; font-size:14px;"></span>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="adminDashboard" class="hidden dashboard">
+
+        <div class="welcome-card">
+            <h2>Admin Dashboard</h2>
+            <p>Manage parking lots and monitor all slots</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number" id="statLots">0</div>
+                <div class="label">Parking Lots</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="statTotal">0</div>
+                <div class="label">Total Slots</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="statAvail">0</div>
+                <div class="label">Available</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="statOccupied">0</div>
+                <div class="label">Occupied</div>
+            </div>
+        </div>
+
+        <!-- Create Lot -->
+        <div class="card">
+            <h3>➕ Create New Parking Lot</h3>
+            <div id="adminAlert"></div>
+            <div class="form-row">
+                <input type="text" id="lotName" placeholder="Lot name e.g. City Mall" />
+                <input type="text" id="lotLocation" placeholder="Location e.g. MG Road" />
+                <input type="number" id="lotSlots" placeholder="No. of slots" min="1" />
+                <button class="btn-add" onclick="createLot()">Create Lot</button>
+            </div>
+        </div>
+
+        <!-- All Lots -->
+        <div class="card">
+            <h3>🏢 All Parking Lots</h3>
+            <div id="lotsList"></div>
+        </div>
+
+        <!-- Slots View -->
+        <div class="card hidden" id="slotsCard">
+            <h3 id="slotsTitle">Slots</h3>
+            <div class="slots-grid" id="slotsGrid"></div>
+        </div>
+
+    </div>
+
+    <!-- USER DASHBOARD -->
+    <div id="userDashboard" class="hidden dashboard">
+
+        <div class="welcome-card">
+            <h2 id="userWelcome">Welcome!</h2>
+            <p>Book a parking slot for your vehicle</p>
+        </div>
+
+        <!-- Register Vehicle -->
+        <div class="card">
+            <h3>🚗 My Vehicles</h3>
+            <div id="userAlert"></div>
+            <div class="form-row" style="margin-bottom:14px;">
+                <input type="text" id="vehNumber"
+                       placeholder="Vehicle number e.g. MP09AB1234" />
+                <select id="vehType">
+                    <option value="CAR">CAR</option>
+                    <option value="BIKE">BIKE</option>
+                    <option value="TRUCK">TRUCK</option>
+                </select>
+                <button class="btn-add" onclick="addVehicle()">Add Vehicle</button>
+            </div>
+            <div id="vehiclesList"></div>
+        </div>
+
+        <!-- Book Slot -->
+        <div class="card">
+            <h3>🅿️ Book a Parking Slot</h3>
+            <div class="form-row" style="margin-bottom:16px;">
+                <select id="lotSelect" onchange="loadAvailableSlots()">
+                    <option value="">Select Parking Lot</option>
+                </select>
+                <select id="vehicleSelect">
+                    <option value="">Select Your Vehicle</option>
+                </select>
+            </div>
+            <div class="slots-grid" id="availableSlots"></div>
+        </div>
+
+        <!-- My Bookings -->
+        <div class="card">
+            <h3>📋 My Booking History</h3>
+            <div id="bookingsTable"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:8080';
+    let token = '';
+    let currentUser = null;
+
+    // ─── AUTH ───────────────────────────────────────
+    function showAlert(id, msg, type) {
+        document.getElementById(id).innerHTML =
+            `<div class="alert alert-${type}">${msg}</div>`;
+        setTimeout(() => document.getElementById(id).innerHTML = '', 3000);
+    }
+
+    function showRegister() {
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('registerForm').classList.remove('hidden');
+    }
+
+    function showLogin() {
+        document.getElementById('registerForm').classList.add('hidden');
+        document.getElementById('loginForm').classList.remove('hidden');
+    }
+
+    async function register() {
+        const body = {
+            name: document.getElementById('regName').value,
+            email: document.getElementById('regEmail').value,
+            password: document.getElementById('regPassword').value,
+            role: document.getElementById('regRole').value
+        };
+        try {
+            const res = await fetch(`${API}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (data.token) {
+                showAlert('alertBox', 'Account created! Please login.', 'success');
+                showLogin();
+            } else {
+                showAlert('alertBox', 'Registration failed!', 'error');
+            }
+        } catch (e) {
+            showAlert('alertBox', 'Server error!', 'error');
+        }
+    }
+
+    async function login() {
+        const body = {
+            email: document.getElementById('loginEmail').value,
+            password: document.getElementById('loginPassword').value
+        };
+        try {
+            const res = await fetch(`${API}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (data.token) {
+                token = data.token;
+                currentUser = data;
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('navUser').textContent =
+                    `👤 ${data.name} (${data.role})`;
+
+                if (data.role === 'ADMIN') {
+                    document.getElementById('adminDashboard').classList.remove('hidden');
+                    loadLots();
+                } else {
+                    document.getElementById('userDashboard').classList.remove('hidden');
+                    document.getElementById('userWelcome').textContent =
+                        `Welcome, ${data.name}! 👋`;
+                    loadUserData();
+                }
+            } else {
+                showAlert('alertBox', 'Wrong email or password!', 'error');
+            }
+        } catch (e) {
+            showAlert('alertBox', 'Server error!', 'error');
+        }
+    }
+
+    function logout() {
+        token = '';
+        currentUser = null;
+        location.reload();
+    }
+
+    // ─── ADMIN ──────────────────────────────────────
+    async function createLot() {
+        const body = {
+            name: document.getElementById('lotName').value,
+            location: document.getElementById('lotLocation').value,
+            totalSlots: parseInt(document.getElementById('lotSlots').value)
+        };
+        if (!body.name || !body.location || !body.totalSlots) {
+            showAlert('adminAlert', 'Please fill all fields!', 'error');
+            return;
+        }
+        const res = await fetch(`${API}/lots`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            showAlert('adminAlert', '✅ Parking lot created successfully!', 'success');
+            document.getElementById('lotName').value = '';
+            document.getElementById('lotLocation').value = '';
+            document.getElementById('lotSlots').value = '';
+            loadLots();
+        } else {
+            showAlert('adminAlert', 'Failed to create lot!', 'error');
+        }
+    }
+
+    async function loadLots() {
+        const res = await fetch(`${API}/lots`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const lots = await res.json();
+
+        document.getElementById('statLots').textContent = lots.length;
+
+        let totalSlots = 0, totalAvail = 0, totalOccupied = 0;
+        let html = '';
+
+        for (const lot of lots) {
+            const slotsRes = await fetch(`${API}/lots/${lot.id}/slots`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const slots = await slotsRes.json();
+            const avail = slots.filter(s => s.status === 'AVAILABLE').length;
+            const occupied = slots.length - avail;
+            totalSlots += slots.length;
+            totalAvail += avail;
+            totalOccupied += occupied;
+
+            html += `
+        <div class="lot-item" onclick="viewSlots(${lot.id}, '${lot.name}')">
+          <div class="lot-info">
+            <h4>🏢 ${lot.name}</h4>
+            <p>📍 ${lot.location} &nbsp;|&nbsp;
+               ✅ ${avail} available &nbsp;|&nbsp;
+               🔴 ${occupied} occupied</p>
+          </div>
+          <button class="btn-view">View Slots</button>
+        </div>`;
+        }
+
+        document.getElementById('statTotal').textContent = totalSlots;
+        document.getElementById('statAvail').textContent = totalAvail;
+        document.getElementById('statOccupied').textContent = totalOccupied;
+        document.getElementById('lotsList').innerHTML =
+            html || '<p style="color:#999">No lots created yet.</p>';
+    }
+
+    async function viewSlots(lotId, lotName) {
+        const res = await fetch(`${API}/lots/${lotId}/slots`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const slots = await res.json();
+
+        document.getElementById('slotsCard').classList.remove('hidden');
+        document.getElementById('slotsTitle').textContent =
+            `🅿️ ${lotName} — All Slots`;
+
+        document.getElementById('slotsGrid').innerHTML = slots.map(slot => `
+      <div class="slot-card slot-${slot.status === 'AVAILABLE'
+            ? 'available' : 'occupied'}">
+        ${slot.slotNumber}
+        <small>${slot.status}</small>
+      </div>
+    `).join('');
+
+        document.getElementById('slotsCard')
+            .scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ─── USER ────────────────────────────────────────
+    async function loadUserData() {
+        await loadMyVehicles();
+        await loadLotsForUser();
+        await loadMyBookings();
+    }
+
+    async function addVehicle() {
+        const body = {
+            vehicleNumber: document.getElementById('vehNumber').value,
+            type: document.getElementById('vehType').value
+        };
+        if (!body.vehicleNumber) {
+            showAlert('userAlert', 'Enter vehicle number!', 'error');
+            return;
+        }
+        const res = await fetch(`${API}/vehicles`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            showAlert('userAlert', '✅ Vehicle added!', 'success');
+            document.getElementById('vehNumber').value = '';
+            loadMyVehicles();
+        } else {
+            showAlert('userAlert', 'Failed to add vehicle!', 'error');
+        }
+    }
+
+    async function loadMyVehicles() {
+        const res = await fetch(`${API}/vehicles`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const vehicles = await res.json();
+
+        const select = document.getElementById('vehicleSelect');
+        select.innerHTML = '<option value="">Select Your Vehicle</option>';
+        vehicles.forEach(v => {
+            select.innerHTML +=
+                `<option value="${v.id}">${v.vehicleNumber} (${v.type})</option>`;
+        });
+
+        document.getElementById('vehiclesList').innerHTML = vehicles.length
+            ? vehicles.map(v => `
+          <div style="padding:8px 12px; background:#f9f9f9;
+               border-radius:6px; margin-bottom:6px; font-size:14px;">
+            🚗 <b>${v.vehicleNumber}</b> — ${v.type}
+          </div>`).join('')
+            : '<p style="color:#999; font-size:14px;">No vehicles added yet.</p>';
+    }
+
+    async function loadLotsForUser() {
+        const res = await fetch(`${API}/lots`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const lots = await res.json();
+        const select = document.getElementById('lotSelect');
+        select.innerHTML = '<option value="">Select Parking Lot</option>';
+        lots.forEach(lot => {
+            select.innerHTML +=
+                `<option value="${lot.id}">${lot.name} — ${lot.location}</option>`;
+        });
+    }
+
+    async function loadAvailableSlots() {
+        const lotId = document.getElementById('lotSelect').value;
+        if (!lotId) return;
+        const res = await fetch(`${API}/lots/${lotId}/slots/available`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const slots = await res.json();
+
+        document.getElementById('availableSlots').innerHTML = slots.length
+            ? slots.map(slot => `
+          <div class="slot-card slot-available"
+               onclick="bookSlot(${slot.id})">
+            ${slot.slotNumber}
+            <small>Click to Book</small>
+          </div>`).join('')
+            : '<p style="color:#e74c3c;">No slots available in this lot!</p>';
+    }
+
+    async function bookSlot(slotId) {
+        const vehicleId = document.getElementById('vehicleSelect').value;
+        if (!vehicleId) {
+            showAlert('userAlert', 'Please select a vehicle first!', 'error');
+            return;
+        }
+        const res = await fetch(`${API}/bookings`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ slotId, vehicleId: parseInt(vehicleId) })
+        });
+        if (res.ok) {
+            showAlert('userAlert', '✅ Slot booked successfully!', 'success');
+            loadAvailableSlots();
+            loadMyBookings();
+        } else {
+            showAlert('userAlert', 'Booking failed!', 'error');
+        }
+    }
+
+    async function loadMyBookings() {
+        const res = await fetch(`${API}/bookings/my`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const bookings = await res.json();
+
+        if (!bookings.length) {
+            document.getElementById('bookingsTable').innerHTML =
+                '<p style="color:#999;">No bookings yet.</p>';
+            return;
+        }
+
+        document.getElementById('bookingsTable').innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Slot</th>
+            <th>Lot</th>
+            <th>Vehicle</th>
+            <th>Entry Time</th>
+            <th>Exit Time</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${bookings.map((b, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td><b>${b.slotNumber}</b></td>
+              <td>${b.lotName}</td>
+              <td>${b.vehicleNumber}</td>
+              <td>${formatTime(b.entryTime)}</td>
+              <td>${b.exitTime ? formatTime(b.exitTime) : '—'}</td>
+              <td>${b.amount ? '₹' + b.amount : '—'}</td>
+              <td>
+                <span class="badge badge-${b.status.toLowerCase()}">
+                  ${b.status}
+                </span>
+              </td>
+              <td>
+                ${b.status === 'ACTIVE'
+            ? `<button class="btn-exit"
+                       onclick="exitParking(${b.id})">Exit & Pay</button>`
+            : '✅ Done'}
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+    }
+
+    async function exitParking(bookingId) {
+        const res = await fetch(`${API}/bookings/${bookingId}/exit`, {
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+            showAlert('userAlert',
+                `✅ Exit successful! Bill: ₹${data.amount}`, 'success');
+            loadMyBookings();
+            loadAvailableSlots();
+        }
+    }
+
+    function formatTime(dt) {
+        if (!dt) return '—';
+        return new Date(dt).toLocaleString('en-IN');
+    }
+</script>
+
+</body>
+</html>
